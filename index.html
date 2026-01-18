@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FaradayAnalytics | Advanced Numerical Solutions via Scientific Computing</title>
+  <meta name="description" content="FaradayAnalytics provides advanced numerical solutions and scientific computing services: PDE solvers, HPC simulation, uncertainty quantification, and data-driven modeling." />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-alt: #0b1020;
+      --accent: #00e0ff;
+      --accent-soft: rgba(0, 224, 255, 0.1);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --card-bg: rgba(15, 23, 42, 0.9);
+      --border: rgba(148, 163, 184, 0.4);
+      --danger: #f97373;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow-soft: 0 22px 45px rgba(15, 23, 42, 0.9);
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-main);
+      color: var(--text);
+      background: radial-gradient(circle at top, #111827 0, #020617 55%, #000 100%);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #e5e7eb 0, #00e0ff 34%, #1d4ed8 80%);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 14px;
+      color: #020617;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-text h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-text span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    nav {
+      display: flex;
+      gap: 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    nav a {
+      position: relative;
+      padding-bottom: 2px;
+    }
+
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #22d3ee, #6366f1);
+      border-radius: 999px;
+      transition: width 0.18s ease-out;
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    nav a:hover {
+      color: #e5e7eb;
+    }
+
+    /* Hero */
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 3.2fr) minmax(0, 2.4fr);
+      gap: 32px;
+      margin-bottom: 48px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+    }
+
+    .hero h2 {
+      font-size: clamp(2rem, 2.7vw + 1rem, 2.7rem);
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(120deg, #e5e7eb, #22d3ee, #a855f7);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 38rem;
+      margin-bottom: 18px;
+    }
+
+    .hero-highlight {
+      color: #e5e7eb;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-primary,
+    .btn-ghost {
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s ease-out, box-shadow 0.1s ease-out, background 0.15s ease-out, border-color 0.15s ease-out;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22d3ee, #6366f1);
+      color: #020617;
+      font-weight: 600;
+      box-shadow: 0 14px 40px rgba(37, 99, 235, 0.5);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 55px rgba(37, 99, 235, 0.65);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.7);
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      border-color: #38bdf8;
+      color: #e5e7eb;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .btn-primary span,
+    .btn-ghost span {
+      font-size: 1.1rem;
+    }
+
+    /* Visualization card */
+
+    .viz-card {
+      position: relative;
+      background: radial-gradient(circle at 0 0, #22d3ee22 0, #020617 48%);
+      border-radius: 26px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: var(--shadow-soft);
+      padding: 18px 18px 20px;
+      overflow: hidden;
+    }
+
+    .viz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .viz-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .viz-title strong {
+      font-size: 0.82rem;
+      color: #e5e7eb;
+    }
+
+    .viz-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.65rem;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .pill.accent {
+      border-color: rgba(56, 189, 248, 0.8);
+      color: #bae6fd;
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .viz-main {
+      background: radial-gradient(circle at 10% 0, #22d3ee11 0, #020617 55%);
+      border-radius: 18px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 12px;
+    }
+
+    .viz-matrix {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      font-size: 0.65rem;
+    }
+
+    .cell {
+      border-radius: 6px;
+      padding: 4px 4px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(107, 114, 128, 0.7);
+      color: var(--muted);
+    }
+
+    .cell.diag {
+      border-color: rgba(56, 189, 248, 0.9);
+      color: #e0f2fe;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(15, 23, 42, 0.95));
+    }
+
+    .viz-plot {
+      position: relative;
+      border-radius: 12px;
+      background: radial-gradient(circle at 0 0, #22d3ee33 0, #020617 60%);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      padding: 10px 8px 14px;
+    }
+
+    .plot-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .plot-area {
+      position: relative;
+      height: 120px;
+      border-radius: 8px;
+      background: radial-gradient(circle at 0 0, #22d3ee22 0, #020617 40%);
+      overflow: hidden;
+    }
+
+    .plot-gridline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(31, 41, 55, 0.9);
+    }
+
+    .plot-gridline:nth-child(1) { top: 25%; }
+    .plot-gridline:nth-child(2) { top: 50%; }
+    .plot-gridline:nth-child(3) { top: 75%; }
+
+    .plot-curve {
+      position: absolute;
+      inset: 12px 10px;
+      border-radius: 999px;
+      border-left: 2px solid rgba(96, 165, 250, 0.9);
+      border-bottom: 2px solid rgba(96, 165, 250, 0.9);
+      transform: skewX(-18deg);
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.5);
+    }
+
+    .plot-curve-secondary {
+      position: absolute;
+      inset: 24px 26px 10px 18px;
+      border-radius: 999px;
+      border-left: 2px solid rgba(34, 197, 94, 0.9);
+      border-bottom: 2px solid rgba(34, 197, 94, 0.9);
+      transform: skewX(-12deg);
+      opacity: 0.9;
+    }
+
+    .plot-point {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #f97316;
+      box-shadow: 0 0 0 4px rgba(248, 171, 80, 0.35);
+      right: 22%;
+      top: 28%;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+    }
+
+    .legend-swatch.primary {
+      background: #60a5fa;
+    }
+
+    .legend-swatch.secondary {
+      background: #22c55e;
+    }
+
+    .legend-swatch.target {
+      background: #fb923c;
+    }
+
+    .viz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+    }
+
+    .chip strong {
+      color: #e5e7eb;
+    }
+
+    /* Sections */
+
+    section {
+      margin-bottom: 44px;
+    }
+
+    h3.section-title {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+    }
+
+    .section-subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+      max-width: 40rem;
+    }
+
+    /* Services grid */
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: radial-gradient(circle at 0 0, #22d3ee18 0, #020617 70%);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.85);
+    }
+
+    .card h4 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .chip-small {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    /* Use cases / Industries */
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.9fr);
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .bullet {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .bullet-dot {
+      margin-top: 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22d3ee, #6366f1);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+    }
+
+    .bullet strong {
+      color: #e5e7eb;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Contact */
+
+    .contact-card {
+      background: radial-gradient(circle at 0 0, #22d3ee22 0, #020617 70%);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      padding: 16px 16px 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 2fr);
+      gap: 18px;
+      align-items: center;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+    }
+
+    .contact-card h4 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .contact-card p {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+      font-size: 0.82rem;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--muted);
+    }
+
+    input,
+    textarea {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 7px 9px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      outline: none;
+      transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out, background 0.15s ease-out;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .helper {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .notice {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    footer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    footer a {
+      color: var(--muted);
+    }
+
+    footer a:hover {
+      color: #e5e7eb;
+    }
+
+    /* Responsive */
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .viz-card {
+        order: -1;
+      }
+      nav {
+        display: none;
+      }
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .two-col {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .contact-card {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding-inline: 14px;
+      }
+      header {
+        margin-bottom: 28px;
+      }
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero {
+        gap: 22px;
+      }
+      .contact-card {
+        padding: 14px 12px 16px;
+      }
+      form {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .btn-primary,
+      .btn-ghost {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="logo-wrap">
+        <div class="logo-mark">FA</div>
+        <div class="brand-text">
+          <h1>FaradayAnalytics</h1>
+          <span>Advanced Numerical Solutions</span>
+        </div>
+      </div>
+      <nav>
+        <a href="#services">Services</a>
+        <a href="#use-cases">Use Cases</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div>
+        <div class="badge">
+          <span class="badge-dot"></span>
+          <span>Advanced numerical methods · HPC-grade tooling</span>
+        </div>
+        <h2>
+          <span class="hero-gradient">Scientific computing,</span><br />
+          from prototype notebooks to
+          <span class="hero-highlight">production-grade solvers.</span>
+        </h2>
+        <p>
+          FaradayAnalytics designs, optimizes, and deploys
+          <span class="hero-highlight">numerical algorithms</span> for
+          PDEs, large-scale optimization, Monte Carlo simulation, and
+          data-driven models—bridging the gap between mathematical
+          theory and high-performance software.
+        </p>
+        <div class="hero-cta">
+          <a href="#contact" class="btn-primary">
+            Start a project
+            <span>→</span>
+          </a>
+          <a href="#services" class="btn-ghost">
+            Explore capabilities
+          </a>
+        </div>
+      </div>
+
+      <!-- Visualization Card -->
+      <div class="viz-card" aria-hidden="true">
+        <div class="viz-header">
+          <div class="viz-title">
+            <strong>Nonlinear PDE Solver</strong>
+            <span>Finite elements · Newton–Krylov · MPI</span>
+          </div>
+          <div class="viz-pills">
+            <div class="pill accent">Converged in 7 iterations</div>
+            <div class="pill">Δt = 1e-3</div>
+          </div>
+        </div>
+        <div class="viz-main">
+          <div class="viz-grid">
+            <div>
+              <div class="plot-label">Sparse stiffness matrix (A)</div>
+              <div class="viz-matrix">
+                <div class="cell diag">3.9e+3</div>
+                <div class="cell">-2.1e+2</div>
+                <div class="cell">0</div>
+                <div class="cell">0</div>
+
+                <div class="cell">-2.1e+2</div>
+                <div class="cell diag">4.2e+3</div>
+                <div class="cell">-2.0e+2</div>
+                <div class="cell">0</div>
+
+                <div class="cell">0</div>
+                <div class="cell">-2.0e+2</div>
+                <div class="cell diag">4.1e+3</div>
+                <div class="cell">-2.0e+2</div>
+
+                <div class="cell">0</div>
+                <div class="cell">0</div>
+                <div class="cell">-2.0e+2</div>
+                <div class="cell diag">3.8e+3</div>
+              </div>
+            </div>
+            <div>
+              <div class="plot-label">Residual norm vs iteration</div>
+              <div class="plot-area">
+                <div class="plot-gridline"></div>
+                <div class="plot-gridline"></div>
+                <div class="plot-gridline"></div>
+                <div class="plot-curve"></div>
+                <div class="plot-curve-secondary"></div>
+                <div class="plot-point"></div>
+              </div>
+              <div class="legend">
+                <div class="legend-item">
+                  <span class="legend-swatch primary"></span> Newton–Krylov
+                </div>
+                <div class="legend-item">
+                  <span class="legend-swatch secondary"></span> Preconditioned
+                </div>
+                <div class="legend-item">
+                  <span class="legend-swatch target"></span> Tolerance
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="viz-footer">
+            <span>Runtime: 3.4s on 32 cores · Strong scaling validated</span>
+            <span class="chip"><strong>‖r‖₂ = 8.2e-9</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services">
+      <h3 class="section-title">Core capabilities</h3>
+      <p class="section-subtitle">
+        We combine rigorous numerical analysis with modern engineering practices—
+        from Python prototyping to C++ and GPU-accelerated implementations.
+      </p>
+
+      <div class="grid">
+        <div class="card">
+          <h4>PDE & continuum simulation</h4>
+          <p>
+            Design and implementation of robust solvers for elliptic,
+            parabolic, and hyperbolic PDEs using finite difference, finite
+            element, or finite volume schemes.
+          </p>
+          <div class="chip-row">
+            <span class="chip-small">FEM / FVM</span>
+            <span class="chip-small">Multigrid</span>
+            <span class="chip-small">Adaptive time-stepping</span>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Large-scale optimization</h4>
+          <p>
+            Numerical optimization for inverse problems, calibration, and
+            control: gradient-based and derivative-free methods on CPU & GPU.
+          </p>
+          <div class="chip-row">
+            <span class="chip-small">Quasi-Newton</span>
+            <span class="chip-small">AD-enabled</span>
+            <span class="chip-small">Constrained solvers</span>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Uncertainty & Monte Carlo</h4>
+          <p>
+            High-throughput Monte Carlo, variance reduction, and
+            surrogate-based UQ for risk analysis and sensitivity studies.
+          </p>
+          <div class="chip-row">
+            <span class="chip-small">MCMC</span>
+            <span class="chip-small">Surrogates</span>
+            <span class="chip-small">Sobol indices</span>
+          </div>
+        </div>
+        <div class="card">
+          <h4>High-performance computing</h4>
+          <p>
+            Parallelization (MPI, OpenMP, CUDA) and performance tuning for
+            existing simulation codes and workflows.
+          </p>
+          <div class="chip-row">
+            <span class="chip-small">MPI / distributed</span>
+            <span class="chip-small">GPU offload</span>
+            <span class="chip-small">Profiling & tuning</span>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Data-driven numerical models</h4>
+          <p>
+            Hybrid ML + physics workflows—PINNs, reduced-order models, and
+            system identification anchored in domain equations.
+          </p>
+          <div class="chip-row">
+            <span class="chip-small">PINNs</span>
+            <span class="chip-small">ROMs</span>
+            <span class="chip-small">Operator learning</span>
+          </div>
+        </div>
+        <div class="card">
+          <h4>End-to-end consulting</h4>
+          <p>
+            From feasibility studies and algorithm selection to production
+            deployment and documentation for your team.
+          </p>
+          <div class="chip-row">
+            <span class="chip-small">Tech due diligence</span>
+            <span class="chip-small">Code review</span>
+            <span class="chip-small">Training</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- USE CASES -->
+    <section id="use-cases">
+      <h3 class="section-title">Where we add the most value</h3>
+      <div class="two-col">
+        <div>
+          <p class="section-subtitle">
+            FaradayAnalytics works with engineering and research teams that
+            already have strong domain expertise and need
+            <strong>numerical reliability, performance, and clarity</strong>.
+          </p>
+          <ul>
+            <li class="bullet">
+              <span class="bullet-dot"></span>
+              <div>
+                <strong>When prototypes won't scale</strong>
+                You have working notebooks or scripts, but runtimes explode
+                or numerical artifacts appear at realistic problem sizes.
+              </div>
+            </li>
+            <li class="bullet">
+              <span class="bullet-dot"></span>
+              <div>
+                <strong>When physics and data need to agree</strong>
+                You want models that respect governing equations while
+                integrating empirical data and modern machine learning.
+              </div>
+            </li>
+            <li class="bullet">
+              <span class="bullet-dot"></span>
+              <div>
+                <strong>When decisions depend on accuracy</strong>
+                Regulatory, safety, or financial decisions hinge on
+                quantified uncertainty and well-behaved numerical schemes.
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <ul>
+            <li class="bullet">
+              <span class="bullet-dot"></span>
+              <div>
+                <strong>Computational engineering</strong>
+                Structural mechanics, fluid flow, heat transfer, and
+                multi-physics coupling across time and length scales.
+              </div>
+            </li>
+            <li class="bullet">
+              <span class="bullet-dot"></span>
+              <div>
+                <strong>Energy & climate modeling</strong>
+                Power systems, grid simulation, subsurface flow, and
+                climate-impact scenario analysis.
+              </div>
+            </li>
+            <li class="bullet">
+              <span class="bullet-dot"></span>
+              <div>
+                <strong>Quantitative finance & risk</strong>
+                PDE-based pricing, stochastic differential equations, and
+                Monte Carlo engines tuned for latency and throughput.
+              </div>
+            </li>
+            <li class="bullet">
+              <span class="bullet-dot"></span>
+              <div>
+                <strong>R&D and applied science</strong>
+                Support for internal research groups that need an
+                implementation partner for complex numerical ideas.
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <h3 class="section-title">Talk to FaradayAnalytics</h3>
+      <div class="contact-card">
+        <div>
+          <h4>Share a brief about your numerical challenge</h4>
+          <p>
+            Describe your equations, data, and constraints. We typically
+            respond with an initial technical assessment and potential
+            solution paths within a few business days.
+          </p>
+          <p class="helper">
+            Prefer email? Use:
+            <strong>contact@faradayanalytics.example</strong>
+            (replace with your real address).
+          </p>
+        </div>
+        <div>
+          <!-- NOTE: replace `action` with your form backend (e.g. Formspree, your API, etc.) -->
+          <form action="#" method="post">
+            <label>
+              Name
+              <input type="text" name="name" placeholder="Ada Lovelace" required />
+            </label>
+            <label>
+              Organization
+              <input type="text" name="org" placeholder="Research Lab / Company" />
+            </label>
+            <label class="full">
+              Email
+              <input type="email" name="email" placeholder="you@domain.com" required />
+            </label>
+            <label class="full">
+              Project overview
+              <textarea name="overview" placeholder="Briefly describe your equations, existing tools, and desired outcomes." required></textarea>
+            </label>
+            <div class="full">
+              <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                Submit inquiry
+              </button>
+              <div class="notice">
+                This form is static by default. Connect it to your preferred
+                backend (e.g. a serverless function, Formspree, or your API)
+                to receive submissions.
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>© <span id="year"></span> FaradayAnalytics. All rights reserved.</span>
+      <span>Advanced numerical solutions via scientific computing.</span>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
